@@ -23,6 +23,34 @@
     return {...o, home, phases:[{years:type==="cc"?2:4, c:phaseFrom(type,home)}]};
   }
 
+  /* A real college from the finder. home = the student's state, income = 0 to 4 or null. */
+  function fromCollege(c,home,income,id){
+    const type = c.level===1?"trade":c.level===2?"cc":c.control!==1?"private":c.st===home?"uniIn":"uniOut";
+    const o = newOption(type,id), d=o.phases[0].c, or=(...v)=>v.find(x=>x!=null);
+    o.cid=c.id; o.name=c.name; o.place=c.city+", "+c.st;
+    o.sc={pub:c.control===1?1:0, st:c.st, tin:or(c.tin,d.tuition), tout:or(c.tout,c.tin,d.tuition),
+      on:or(c.on,c.off,F.prices[type]?F.prices[type].living:0), other:or(c.oon,d.transport+d.personal), fam:or(c.ofam,c.oon,d.transport+d.personal),
+      coa:c.coa||0, net:[c.n1,c.n2,c.n3,c.n4,c.n5].map(n=>n==null?null:Math.max(0,n))};
+    d.books=or(c.books,d.books);
+    o.phases[0].base=+root.COLLEGE_DATA.year.slice(0,4);
+    place(o,home); if(type!=="trade") averageAid(o,income,home);
+    return o;
+  }
+  /* Set tuition for the home state and living costs for home or campus. */
+  function place(o,home){
+    const s=o.sc, c=o.phases[0].c;
+    c.tuition = !s.pub||s.st===home ? s.tin : s.tout;
+    if(o.type==="uniIn"||o.type==="uniOut") o.type = s.st===home?"uniIn":"uniOut";
+    if(o.type!=="trade"){ c.living = o.home?F.foodAtHome:s.on; c.transport=0; c.personal = o.home?s.fam:s.other; }
+  }
+  const netFor=(o,income,home)=>o.sc&&income!=null&&(!o.sc.pub||o.sc.st===home)?o.sc.net[income]:null;
+  /* Average grants for this income = full cost minus average net price. Pell is already inside it. */
+  function averageAid(o,income,home){
+    const n=netFor(o,income,home);
+    if(n==null||!o.sc.coa){ if(o.avg){o.avg=false;o.aid=0;} return false; }
+    o.avg=true; o.aid=Math.max(0,o.sc.coa-n); return true;
+  }
+
   /* When does school start? A 12th grader starts one school year after today's prices. */
   function timing(grade,now){
     now = now||new Date();
@@ -53,10 +81,10 @@
       const total = sum(COSTS.map(k=>+p.c[k]||0));
       const years = o.type==="trade" ? clamp(o.months,1,48)/12 : clamp(p.years,.5,8);
       for(let y=0;y<years-1e-9;y++){
-        const f = Math.min(1,years-y);
+        const f = Math.min(1,years-y), base = p.base||+F.priceYear.slice(0,4), pell = !o.avg||!!p.noAid;
         out.push(o.type==="trade"
-          ? {phase:pi, f, cost:total*f/years, aid:(+o.aid||0)*f/years, share:Math.min(1,f*12/9)}
-          : {phase:pi, f, cost:total*f, aid:(+o.aid||0)*f, share:f});
+          ? {phase:pi, f, base, pell, cost:total*f/years, aid:(+o.aid||0)*f/years, share:Math.min(1,f*12/9)}
+          : {phase:pi, f, base, pell, cost:total*f, aid:p.noAid?0:(+o.aid||0)*f, share:f});
       }
     });
     return out;
@@ -69,10 +97,10 @@
     const savings = (+s.saved||0) + (+s.monthly||0)*t.months;
     let carryFree=0, carryOwn=0;
     const rows = ys.map((y,i)=>{
-      const cost = y.cost*Math.pow(1+infl,t.lead+i);
+      const cost = y.cost*Math.pow(1+infl,Math.max(0,t.startYear+i-y.base));
       let left = cost;
       const take = v=>{const u=Math.min(left,v); left-=u; return u;};
-      const freeIn = (o.aidOk?(+s.pell||0)*y.share:0) + (+s.outside||0)*y.f + y.aid + carryFree;
+      const freeIn = (o.aidOk&&y.pell?(+s.pell||0)*y.share:0) + (+s.outside||0)*y.f + y.aid + carryFree;
       const free = take(freeIn); carryFree = freeIn-free;
       const ownIn = ((+s.family||0)+(+s.job||0))*y.f + carryOwn;
       const own = take(ownIn); carryOwn = ownIn-own;
@@ -118,10 +146,10 @@
     if(base<=0) return out;
     const add=(key,s2,o2)=>{const d=base-plan(s2,o2,now).tot.gap; if(d>=100) out.push({key,saves:d});};
     if(isUni(o.type)&&o.phases[0].years>=3)
-      add("cc",s,{...o,type:"transfer",phases:[{years:2,c:phaseFrom("cc",true)},{years:o.phases[0].years-2,c:o.phases[0].c}]});
+      add("cc",s,{...o,type:"transfer",phases:[{years:2,c:phaseFrom("cc",true),noAid:true},{...o.phases[0],years:o.phases[0].years-2}]});
     if(!o.home && (isUni(o.type)||o.type==="cc"))
-      add("home",s,{...o,phases:o.phases.map(p=>({...p,c:{...p.c,living:Math.min(p.c.living,F.foodAtHome),transport:Math.max(p.c.transport,F.prices.cc.transport)}}))});
-    if(o.aidOk && s.pell<F.pellMax) add("pell",{...s,pell:F.pellMax},o);
+      add("home",s,{...o,phases:o.phases.map(p=>({...p,c:o.sc?{...p.c,living:Math.min(p.c.living,F.foodAtHome),personal:o.sc.fam}:{...p.c,living:Math.min(p.c.living,F.foodAtHome),transport:Math.max(p.c.transport,F.prices.cc.transport)}}))});
+    if(o.aidOk && !o.avg && s.pell<F.pellMax) add("pell",{...s,pell:F.pellMax},o);
     add("scholar",{...s,outside:(+s.outside||0)+1000},o);
     if(timing(s.grade,now).months>=2) add("save",{...s,monthly:(+s.monthly||0)+50},o);
     return out.sort((a,b)=>b.saves-a.saves);
@@ -145,5 +173,5 @@
     const grown=have*g, need=Math.max(0,goal-grown);
     return {monthly:r===0?need/months:need*r/(g-1), grown, months};
   }
-  root.ENGINE={COSTS,clamp,sum,isUni,phaseFrom,newOption,timing,tierYears,amort,rap,plan,moves,wageFor,paycheck,saveMonthly};
+  root.ENGINE={fromCollege,place,netFor,averageAid,COSTS,clamp,sum,isUni,phaseFrom,newOption,timing,tierYears,amort,rap,plan,moves,wageFor,paycheck,saveMonthly};
 })(window);

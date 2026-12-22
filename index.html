@@ -20,7 +20,7 @@
 <section class="hero"><div class="wrap">
   <h1>See the whole bill. Then make it smaller.</h1>
   <p class="lead">Compare colleges and trade programs, add the money you can bring, and find out what you would really have to borrow.</p>
-  <div class="acts"><a class="btn" id="start" href="planner.html">Start my plan</a><a class="btn line" id="paycheck" href="planner.html#paycheck">Just check a paycheck</a></div>
+  <div class="acts"><a class="btn" id="start" href="planner.html">Start my plan</a><a class="btn line" href="colleges.html">Find colleges</a></div>
   <div class="bill">
     <h2>One year at a public university in your state</h2>
     <p class="hint">Average for 2026–27, before any aid. Tap what applies and watch the bill drop.</p>
@@ -34,7 +34,7 @@
   <div><h2>How it works</h2>
   <ol class="steps">
     <li><div><b>Say where you are.</b> Your grade and state set the timeline.</div></li>
-    <li><div><b>Pick up to four schools or programs.</b> Average prices are filled in. Swap in real ones when you have them.</div></li>
+    <li><div><b>Pick up to four schools or programs.</b> Search every U.S. college and add its real prices to your plan.</div></li>
     <li><div><b>Add your money.</b> Grants, scholarships, family help, a job, savings.</div></li>
     <li><div><b>See what is left.</b> Compare the borrowing and the monthly payment side by side.</div></li>
     <li><div><b>Leave with a to-do list.</b> Print it and bring it to your mentor.</div></li>
@@ -67,7 +67,7 @@
   draw();
   document.querySelector('[data-checked]').textContent=F.checked;
   const d=new Date(F.fafsa.texasPriority+'T23:59:59'),days=Math.ceil((d-new Date())/864e5);
-  if(days>0){$('due').hidden=false;$('due').innerHTML='<b>Texas seniors: file your FAFSA by '+d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})+'.</b> That is the priority date for state grant money.';}
+  if(days>0){$('due').hidden=false;$('due').innerHTML='<b>Texas seniors: file your FAFSA by '+d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})+'.</b> That is the priority date for state grant money. <a href="colleges.html#deadlines">See Texas college deadlines</a>';}
   try{if(localStorage.getItem('kl-plan'))$('start').textContent='Continue my plan'}catch(e){}
 })();
 </script>

@@ -14,11 +14,12 @@ const COST={tuition:["Tuition and fees","The published price for classes and req
   books:["Books and supplies","Textbooks, a laptop, tools, uniforms, and class materials."],
   transport:["Transportation","Gas, bus passes, parking, and trips home."],
   personal:["Personal","Phone, clothes, laundry, and surprises."]};
+const INCOME=["$30,000 or less","$30,001 to $48,000","$48,001 to $75,000","$75,001 to $110,000","More than $110,000"];
 const GRADES=[["6","6th"],["7","7th"],["8","8th"],["9","9th"],["10","10th"],["11","11th"],["12","12th"],["college","In college"]];
 const STEPS=[["about","About you"],["schools","Schools"],["money","Money"],["results","Results"],["next","To do"]];
 
 /* ---------- state ---------- */
-const fresh=()=>({v:1,grade:"12",state:"TX",indep:false,infl:3,pellMode:"unsure",pell:0,outside:0,family:0,job:0,saved:0,monthly:0,
+const fresh=()=>({v:1,grade:"12",state:"TX",income:null,indep:false,infl:3,pellMode:"unsure",pell:0,outside:0,family:0,job:0,saved:0,monthly:0,
   salary:F.exampleSalary,opts:[E.newOption("uniIn",1),E.newOption("transfer",2)],done:{},open:1});
 /* Saved and shared plans are read field by field, so a damaged or tampered link can't put anything odd on the page. */
 function clean(x){
@@ -27,7 +28,7 @@ function clean(x){
   const s={...d};
   if(GRADES.some(g=>g[0]===String(x.grade))) s.grade=String(x.grade);
   if(Object.hasOwn(F.states,x.state)) s.state=x.state;
-  s.indep=x.indep===true; s.infl=num(x.infl,3,10);
+  s.indep=x.indep===true; if([0,1,2,3,4].includes(x.income)) s.income=x.income; s.infl=num(x.infl,3,10);
   if(["unsure","none","some","max"].includes(x.pellMode)) s.pellMode=x.pellMode;
   s.pell=num(x.pell,0,F.pellMax);
   for(const k of ["outside","family","job","saved","monthly","salary"]) s[k]=num(x[k],d[k]);
@@ -38,6 +39,13 @@ function clean(x){
       if(n.months) n.months=E.clamp(o.months,1,48);
       n.phases.forEach((p,j)=>{const q=(o.phases||[])[j]||{}; if(q.years) p.years=E.clamp(q.years,.5,8);
         E.COSTS.forEach(k=>p.c[k]=num((q.c||{})[k],p.c[k]));});
+      if(Number.isInteger(o.cid)&&o.sc&&typeof o.sc==="object"){ /* a real college added from the finder */
+        const c=o.sc,w=Array.isArray(c.net)?c.net:[];
+        n.cid=o.cid; n.place=String(o.place||"").slice(0,60); n.avg=o.avg===true;
+        n.sc={pub:c.pub?1:0,st:Object.hasOwn(F.states,c.st)?c.st:""}; for(const k of ["tin","tout","on","other","fam","coa"]) n.sc[k]=num(c[k],0);
+        n.sc.net=[0,1,2,3,4].map(j=>w[j]==null?null:num(w[j],0));
+        const b=((o.phases||[])[0]||{}).base; if(b>=2020&&b<=2040) n.phases[0].base=Math.round(b);
+      }
       return n;});
   }
   if(x.done&&typeof x.done==="object") for(const k of Object.keys(x.done).slice(0,80)) if(/^[a-z0-9-]{1,30}$/.test(k)&&x.done[k]===true) s.done[k]=true;
@@ -80,7 +88,8 @@ V.about=()=>{
   return `<h1>Where are you now?</h1><p class="lead">This sets your timeline and your to-do list. Parents: answer for your student.</p>
   ${dueBox()}
   <div class="panel">${radios("Current grade","grade",GRADES,S.grade)}
-    <div class="grid">${select("state","Home state",stateList,S.state)}</div>
+    <div class="grid">${select("state","Home state",stateList,S.state)}${select("income","Family income (optional)",[["","Rather not say"],...INCOME.map((t,i)=>[i,t])],S.income==null?"":S.income,"wide")}</div>
+    <p class="hint" style="margin-top:8px">Income shows what families like yours pay at each college. It stays in this browser.</p>
     <div style="margin-top:16px">${`<label class="check"><input type="checkbox" id="indep" ${S.indep?"checked":""}><span>The FAFSA would treat me as independent<br><span class="hint">Most students under 24 are not. You may be if you are married, a parent, a veteran, were in foster care, or are homeless.</span></span></label>`}</div></div>
   <p>${S.grade==="college"?"We will plan from this school year on. Set the years you have left on the next step.":`You would start in fall ${t.startYear}. That is about ${plural(t.months,"month")} away.`}</p>
   ${stepnav("","schools","Choose schools")}`;
@@ -92,26 +101,36 @@ function dueBox(){
 }
 V.schools=()=>`<h1>What are you considering?</h1>
   <p class="lead">Add up to four. Prices start at ${F.priceYear} national averages, so replace them with the real ones from each school’s website or award letter.</p>
+  ${S.opts.length<4?`<div class="notice"><p><b>Looking at a real college?</b> Search every U.S. college and add its own prices here.</p><a class="btn small" style="margin-top:10px" href="colleges.html">Find colleges</a></div>`:""}
   ${S.opts.map((o,i)=>optPanel(o,i)).join("")}
-  ${S.opts.length<4?`<div class="panel"><h2>Add ${S.opts.length?"another":"a school or program"}</h2><div class="picks">${Object.entries(TYPES).map(([k,t])=>`<button type="button" class="pick" data-act="add" data-type="${k}">${t}</button>`).join("")}</div></div>`:""}
+  ${S.opts.length<4?`<div class="panel"><h2>Or add one at average prices</h2><div class="picks">${Object.entries(TYPES).map(([k,t])=>`<button type="button" class="pick" data-act="add" data-type="${k}">${t}</button>`).join("")}</div></div>`:""}
   <div class="panel"><h2>Price increases</h2><p class="hint">Prices usually rise each year, so later years cost more than today’s sticker.</p>
     <div class="grid">${field("Yearly increase","infl",S.infl,{pre:"",suf:"%",step:.5,max:10})}</div></div>
   ${stepnav("about","money","Add my money")}`;
 function optPanel(o,i){
   const trade=o.type==="trade", canHome=o.type!=="trade";
   return `<section class="panel" aria-label="${esc(optName(o))}"><div class="ophead"><h2 data-oname="${i}">${esc(optName(o))}</h2><button type="button" class="textbtn" data-act="remove" data-i="${i}">Remove<span class="sr"> ${esc(optName(o))}</span></button></div>
+  ${o.cid?`<p class="hint">${esc(TYPES[o.type].split(",")[0])} in ${esc(o.place)}. ${o.sc.pub&&o.type!=="trade"?(o.sc.st===S.state?"In-state price. ":"Out-of-state price. "):""}Prices are from ${o.phases[0].base||""}–${String((o.phases[0].base||0)+1).slice(2)}. <a href="colleges.html#c=${o.cid}">See the full profile</a></p>`:""}
   <div class="grid"><div class="f wide"><div class="frow"><label for="nm${i}">School or program name</label></div><input class="txt" id="nm${i}" data-name="${i}" maxlength="60" value="${esc(o.name)}" placeholder="Optional"></div>
-  ${select("ty"+i,"Type",Object.entries(TYPES),o.type,"wide")}
+  ${o.cid?"":select("ty"+i,"Type",Object.entries(TYPES),o.type,"wide")}
   ${trade?field("Program length",`opts.${i}.months`,o.months,{pre:"",suf:"months",step:1,max:48,min:1}):""}</div>
   ${canHome?`<div style="margin-top:18px">${radios(o.type==="transfer"?"Living situation at the university":"Living situation","home"+i,[["no","On campus or on my own"],["yes","At home with family"]],o.home?"yes":"no")}</div>`:""}
   ${o.phases.map((p,j)=>`<div class="phase"><h3>${o.type==="transfer"?(j?"Then the university, per year":"First, community college, per year"):trade?"Cost for the whole program":"Cost per year"}</h3>
-    <div class="grid">${trade?"":field("Years",`opts.${i}.phases.${j}.years`,p.years,{pre:"",step:.5,max:8,min:.5})}${E.COSTS.map(k=>field(COST[k][0],`opts.${i}.phases.${j}.c.${k}`,p.c[k],{help:COST[k][1]})).join("")}</div></div>`).join("")}
-  <div class="phase"><h3>Money from this school or state</h3><div class="grid">${field(trade?"Grants and scholarships, total":"Grants and scholarships, per year",`opts.${i}.aid`,o.aid,{cls:"wide",help:"Free money tied to this choice, such as the school’s own scholarship or a state grant like the TEXAS Grant. Look for it on your award letter. Do not include loans or Pell."})}</div>
+    <div class="grid">${trade?"":field("Years",`opts.${i}.phases.${j}.years`,p.years,{pre:"",step:.5,max:8,min:.5})}${E.COSTS.filter(k=>!(o.cid&&!trade&&k==="transport")).map(k=>field(o.cid&&!trade&&k==="personal"?"Personal and transportation":COST[k][0],`opts.${i}.phases.${j}.c.${k}`,p.c[k],{help:COST[k][1]})).join("")}</div></div>`).join("")}
+  <div class="phase"><h3>Money from this school or state</h3>${avgBox(o,i)}<div class="grid">${field(trade?"Grants and scholarships, total":"Grants and scholarships, per year",`opts.${i}.aid`,o.aid,{cls:"wide",help:"Free money tied to this choice, such as the school’s own scholarship or a state grant like the TEXAS Grant. Look for it on your award letter. Do not include loans or Pell."})}</div>
   ${trade?`<label class="check" style="margin-top:10px"><input type="checkbox" data-aidok="${i}" ${o.aidOk?"checked":""}><span>This program accepts federal aid<br><span class="hint">Ask the school before you count on it. Many bootcamps do not. Some job programs of 8 to 14 weeks can now qualify for a smaller Workforce Pell Grant.</span></span></label>`:""}</div>
   <p class="sumline" data-sum="${i}">${sumLine(o)}</p></section>`;
 }
+function avgBox(o,i){
+  if(!o.cid||o.type==="trade") return "";
+  const n=E.netFor(o,S.income,S.state);
+  if(o.sc.pub&&o.sc.st!==S.state) return `<p class="hint">Average grants are only published for in-state students at this college.</p>`;
+  if(S.income==null) return `<p class="hint">Add your family income in <a href="#about">About you</a> to see what families like yours pay here.</p>`;
+  if(n==null||!o.sc.coa) return `<p class="hint">This college has not published a price for your income range.</p>`;
+  return `<label class="check"><input type="checkbox" data-avg="${i}" ${o.avg?"checked":""}><span>Use the average grants for my income<br><span class="hint">Families at your income pay about ${money(n)} a year here after all grants. Pell is already included, so we do not add it twice. Your award may be higher or lower.</span></span></label>`;
+}
 const sumLine=o=>{const a=o.phases.map(p=>E.sum(E.COSTS.map(k=>p.c[k])));
-  return o.type==="trade"?`${money(a[0])} for the program at today’s prices`:o.type==="transfer"?`${money(a[0])} a year, then ${money(a[1])} a year at today’s prices`:`${money(a[0])} a year at today’s prices`};
+  return o.type==="trade"?`${money(a[0])} for the program at ${o.cid&&o.phases[0].base?`${o.phases[0].base}–${String(o.phases[0].base+1).slice(2)}`:"today’s"} prices`:o.type==="transfer"?`${money(a[0])} a year, then ${money(a[1])} a year at ${o.cid&&o.phases[0].base?`${o.phases[0].base}–${String(o.phases[0].base+1).slice(2)}`:"today’s"} prices`:`${money(a[0])} a year at ${o.cid&&o.phases[0].base?`${o.phases[0].base}–${String(o.phases[0].base+1).slice(2)}`:"today’s"} prices`};
 
 V.money=()=>{
   const t=E.timing(S.grade);
@@ -174,7 +193,7 @@ function detail(o,p){
     <div id="after">${after(p)}</div></div>`:""}
   <details class="more"><summary>Year by year</summary><div class="scroll" tabindex="0" role="region" aria-label="Year by year table"><table><thead><tr><th scope="col">School year</th><th scope="col">Cost</th><th scope="col">Free money</th><th scope="col">Family, job</th><th scope="col">Savings</th><th scope="col">Student loan</th><th scope="col">Other loans</th></tr></thead><tbody>
     ${p.rows.map(r=>`<tr><td>${r.label}</td>${[r.cost,r.free,r.own,r.savings,r.fed,r.plus+r.other].map(v=>`<td>${money(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>
-  <details class="more"><summary>How we figured this</summary><p class="hint">Student loans use ${F.studentRate}% and Parent PLUS uses ${F.plusRate}%, the fixed rates for ${F.rateYear}. Rates for later years will differ. Private loans are figured at the PLUS rate, but yours could be higher and usually needs a cosigner. Student loans stop at the yearly limits ($5,500, $6,500, then $7,500 for most students). Parent PLUS stops at $20,000 a year and $65,000 in all. Payments follow the federal Tiered Standard plan, which runs 10 to 25 years depending on how much you owe, and include interest that builds during school. Grants, family help, and job money stay the same each year while prices rise. ${o.type==="trade"?"Pell and loan limits are scaled to the length of the program, and programs under four months are shown with no federal loans.":""}</p></details>`;
+  <details class="more"><summary>How we figured this</summary><p class="hint">Student loans use ${F.studentRate}% and Parent PLUS uses ${F.plusRate}%, the fixed rates for ${F.rateYear}. Rates for later years will differ. Private loans are figured at the PLUS rate, but yours could be higher and usually needs a cosigner. Student loans stop at the yearly limits ($5,500, $6,500, then $7,500 for most students). Parent PLUS stops at $20,000 a year and $65,000 in all. Payments follow the federal Tiered Standard plan, which runs 10 to 25 years depending on how much you owe, and include interest that builds during school. ${o.cid?"Prices for this college come from the U.S. Department of Education and are raised by your yearly increase to the year you would start. ":""}Grants, family help, and job money stay the same each year while prices rise. ${o.type==="trade"?"Pell and loan limits are scaled to the length of the program, and programs under four months are shown with no federal loans.":""}</p></details>`;
 }
 function after(p){
   const L=p.loan,sh=L.share*100;
@@ -223,6 +242,13 @@ function todos(){
     n("c-loan","Check your loan total at StudentAid.gov");
     n("c-grad","Meet with an advisor to confirm your graduation date","An extra semester is one of the biggest hidden costs.");
   }
+  if(g==="12"&&window.DEADLINES) for(const o of S.opts){
+    const d=DEADLINES.schools.find(x=>x.id===o.cid); if(!d) continue;
+    const next=d.dates.filter(x=>daysTo(x[0])>0);
+    n("d-"+d.id,next.length?`${o.name}: ${next[0][1]}, ${day(next[0][0])}`:d.rolling?`Apply to ${o.name}`:`Ask ${o.name} about late or spring admission`,
+      next.length?next.slice(1).map(x=>`${x[1]}, ${day(x[0])}`).join(". ")+(d.rolling?` ${d.rolling}.`:""):d.rolling?d.rolling+".":`The ${DEADLINES.entry} dates have passed.`);
+  }
+  for(const o of S.opts) if(o.cid&&!["6","7","8"].includes(g)) n("v-"+o.cid,`Run the net price calculator for ${o.name}`,"The link is on its College Finder profile.");
   if(S.pellMode==="unsure"&&["11","12","college"].includes(g)) n("x-pell","Check your Pell Grant with the Federal Student Aid Estimator","Then update the Money step.");
   if(S.monthly>0) n("x-save",`Set up a ${money(S.monthly)} automatic transfer to savings each month`);
   if(S.opts.some(o=>o.type==="transfer")) n("x-transfer","Ask both schools for a transfer plan in writing","It shows which community college classes will count.");
@@ -330,6 +356,7 @@ document.addEventListener("input",e=>{
   const path=el.dataset.path.split("."), v=E.clamp(el.value===""?0:+el.value,0,+el.max);
   let o=S; if(["pay","loan","sav"].includes(path[0])) o=C;
   const last=path.pop(); path.forEach(k=>o=o[k]); o[last]=v;
+  if(last==="aid"&&o.avg){o.avg=false;const b=document.querySelector(`[data-avg="${path[1]}"]`);if(b)b.checked=false;}
   const r=route();
   if(r==="schools") S.opts.forEach((x,i)=>{const q=document.querySelector(`[data-sum="${i}"]`);if(q)q.textContent=sumLine(x)});
   if(r==="money"&&$("savline")) $("savline").textContent=savLine();
@@ -344,11 +371,16 @@ document.addEventListener("change",e=>{
   if(el.dataset.path){ /* show the value actually used if it was out of range */
     if(el.value!==""&&(+el.value>+el.max||+el.value<+el.min)){el.value=E.clamp(+el.value,+el.min,+el.max);el.dispatchEvent(new Event("input",{bubbles:true}));} return; }
   if(n==="grade"){S.grade=el.value;C.sav.months=0;return redraw();}
-  if(id==="state"){S.state=el.value;C.pay=null;return redraw();}
+  if(id==="state"||id==="income"){
+    if(id==="state"){S.state=el.value;C.pay=null;} else S.income=el.value===""?null:+el.value;
+    for(const o of S.opts) if(o.cid){ if(id==="state") E.place(o,S.state); if(o.avg||(id==="income"&&!o.aid&&o.type!=="trade")) E.averageAid(o,S.income,S.state); }
+    return redraw();}
+  if(el.dataset.avg!==undefined){const o=S.opts[+el.dataset.avg]; if(el.checked) E.averageAid(o,S.income,S.state); else {o.avg=false;o.aid=0;} return redraw();}
   if(id==="indep"){S.indep=el.checked;return save();}
   if(n==="pellMode"){S.pellMode=el.value;S.pell=el.value==="max"?F.pellMax:el.value==="some"?Math.round(F.pellMax/2):0;return redraw();}
   if(n==="open"){S.open=+el.value;return redraw();}
   if(/^home\d$/.test(n)){const o=S.opts[+n[4]];o.home=el.value==="yes";
+    if(o.sc){const t=o.phases[0].c.tuition;E.place(o,S.state);o.phases[0].c.tuition=t;return redraw();}
     const p=o.phases[o.phases.length-1], b=E.phaseFrom(o.type==="transfer"?"uniIn":o.type,o.home);p.c.living=b.living;p.c.transport=b.transport;return redraw();}
   if(/^ty\d$/.test(id)){const i=+id[2],old=S.opts[i],x=E.newOption(el.value,old.id);x.name=old.name;S.opts[i]=x;return redraw();}
   if(el.dataset.aidok!==undefined){S.opts[+el.dataset.aidok].aidOk=el.checked;running(route());return save();}
@@ -372,7 +404,7 @@ document.addEventListener("click",async e=>{
     catch(x){$("view").insertAdjacentHTML("afterbegin",`<div class="notice"><label for="lnk">Copy this link</label><input class="txt" id="lnk" readonly value="${esc(url)}"></div>`);$("lnk").select();window.scrollTo(0,0);}}
   if(a==="keep"){shared=null;save();draw();toast("Saved as your plan");}
   if(a==="mine"){shared=null;S=clean(read());draw(true);}
-  if(a==="erase"&&confirmBtn(b,"Tap again to erase everything")){try{localStorage.removeItem(KEY)}catch(x){}shared=null;S=fresh();C.pay=null;C.sav={src:"custom",goal:5000,months:0,have:0,apr:0};
+  if(a==="erase"&&confirmBtn(b,"Tap again to erase everything")){try{localStorage.removeItem(KEY);localStorage.removeItem("kl-finder")}catch(x){}shared=null;S=fresh();C.pay=null;C.sav={src:"custom",goal:5000,months:0,have:0,apr:0};
     location.hash="about";draw(true);try{localStorage.removeItem(KEY)}catch(x){}b.textContent="Erase my plan";delete b.dataset.sure;toast("Your plan was erased from this browser");}
   if(a==="usejob"){S.job=Math.round(E.paycheck(C.pay).net);save();location.hash="money";toast("Added to your plan. Lower it if you will spend some of it.");}
   if(a==="usesav"){S.monthly=Math.ceil(E.saveMonthly(C.sav.goal,C.sav.have,C.sav.months,C.sav.apr).monthly);S.saved=C.sav.have;save();location.hash="money";toast("Added to your plan");}

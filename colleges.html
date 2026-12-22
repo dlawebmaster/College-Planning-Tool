@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>College Finder | Kappa League College &amp; Money Planner</title>
+<meta name="description" content="Search every U.S. college. Compare cost after aid, admission rates, graduation rates, majors, and Texas application deadlines.">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#70110c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the finder</a>
+<header class="top"><div class="wrap"><a class="brand" href="index.html">College &amp; Money Planner</a><a class="link" href="planner.html">My plan</a></div></header>
+<nav class="nav" aria-label="College Finder"><div class="wrap"><ol id="nav"></ol></div></nav>
+<main id="main" tabindex="-1" style="outline:0"><div class="wrap" id="view"><noscript>The College Finder needs JavaScript turned on.</noscript><p>Loading colleges…</p></div></main>
+<footer class="foot"><div class="wrap">
+  <p>College facts come from the U.S. Department of Education’s College Scorecard, released <span id="rel"></span>. Prices are from the <span id="yr"></span> school year. Colleges report this data themselves, and some of it is a year or two behind. Confirm anything important with the college.</p>
+<p><strong>This is an educational tool, not financial advice.</strong> It is provided free by Kappa League. Kappa League, Kappa Alpha Psi Fraternity, Inc., and its mentors and volunteers are not certified financial planners, tax preparers, or licensed financial advisors, and nothing here is financial, tax, or legal advice.</p>
+    <p>Every result is an estimate built on published averages and the numbers you type. Before you borrow or file taxes, talk with your school’s financial aid office and a licensed advisor.</p>
+    <p>Figures last checked <span data-checked></span>.</p></div></footer>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="js/figures.js"></script><script src="js/engine.js"></script><script src="js/deadlines.js"></script>
+<script src="data/colleges.js"></script><script src="js/finder.js"></script>
+</body></html>
