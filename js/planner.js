@@ -97,7 +97,7 @@ V.about=()=>{
 function dueBox(){
   if(S.state!=="TX"||!["12","college"].includes(S.grade)) return "";
   const n=daysTo(F.fafsa.texasPriority);
-  return n>0?`<div class="due"><b>${plural(n,"day")} left for the Texas priority date.</b> File the ${F.fafsa.form} FAFSA by ${day(F.fafsa.texasPriority)} to be first in line for state grants. <a href="https://studentaid.gov/h/apply-for-aid/fafsa" target="_blank" rel="noopener">Open the FAFSA</a></div>`:"";
+  return n>0?`<div class="due"><b>${n===1?"Today is the Texas priority date.":plural(n-1,"day")+" left for the Texas priority date."}</b> File the ${F.fafsa.form} FAFSA by ${day(F.fafsa.texasPriority)} to be first in line for state grants. <a href="https://studentaid.gov/h/apply-for-aid/fafsa" target="_blank" rel="noopener">Open the FAFSA</a></div>`:"";
 }
 V.schools=()=>`<h1>What are you considering?</h1>
   <p class="lead">Add up to four. Prices start at ${F.priceYear} national averages, so replace them with the real ones from each school’s website or award letter.</p>
@@ -229,7 +229,7 @@ function todos(){
     n("j-schol","Build a list of ten scholarships with due dates");
   } else if(g==="12"){
     const left=daysTo(c.texasPriority);
-    n("s-fafsa",`File the ${c.form} FAFSA`,tx?(left>0?`Texas priority date is ${day(c.texasPriority)}, ${plural(left,"day")} from now. Private and two-year colleges may set other dates.`:"The Texas priority date has passed. File today anyway, because Pell and federal loans are still open."):"State and college deadlines can come months before the federal one. Check yours today.");
+    n("s-fafsa",`File the ${c.form} FAFSA`,tx?(left>0?`Texas priority date is ${day(c.texasPriority)}, ${left===1?"today":plural(left-1,"day")+" from now"}. Private and two-year colleges may set other dates.`:"The Texas priority date has passed. File today anyway, because Pell and federal loans are still open."):"State and college deadlines can come months before the federal one. Check yours today.");
     if(tx) n("s-tasfa","Can’t file the FAFSA? File the TASFA instead","It is the Texas application for students who are not eligible for federal aid.");
     n("s-apply","Finish your applications","Ask about application fee waivers.");
     n("s-schol","Apply for two scholarships a week","Start with local ones. Fewer people apply.");

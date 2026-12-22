@@ -10,7 +10,7 @@ Plain HTML, CSS, and JavaScript. There is no build step: push to GitHub and Page
 | `index.html` | Landing page |
 | `planner.html` | Page shell for the planner |
 | `colleges.html` | College Finder: search, profiles, compare, deadlines |
-| `js/deadlines.js` | Application dates and Texan tuition discounts for 46 schools in TX, OK, LA, NM, AR, GA, AL, TN, and DC, typed in by hand. **Update every August.** |
+| `js/deadlines.js` | Application dates and Texan tuition discounts for 157 schools in all 50 states and DC, typed in by hand. **Update every August.** |
 | `js/finder.js` | Finder screens |
 | `data/` | College facts, built by the script below. Do not edit by hand |
 | `tools/build_data.py` | Rebuilds `data/` from College Scorecard downloads |
@@ -21,7 +21,7 @@ Plain HTML, CSS, and JavaScript. There is no build step: push to GitHub and Page
 
 ## Every time you change a file
 
-Browsers keep old copies of scripts for about 10 minutes, which can mix old and new files. To prevent that, `index.html`, `planner.html`, and `colleges.html` load files with a version on the end, such as `?v=2026-12-21-5`. Before you push, find and replace that version with a new one (today's date works) in all three pages.
+Browsers keep old copies of scripts for about 10 minutes, which can mix old and new files. To prevent that, `index.html`, `planner.html`, and `colleges.html` load files with a version on the end, such as `?v=2026-12-22-1`. Before you push, find and replace that version with a new one (today's date works) in all three pages.
 
 ## Yearly update
 

@@ -121,7 +121,9 @@ function hits(){
 }
 
 /* ---------- deadlines ---------- */
-const dates=d=>`${d.dates.length?`<ul class="dl">${d.dates.map(([iso,t])=>`<li class="${daysTo(iso)>0?"":"past"}"><time datetime="${iso}">${day(iso)}</time><span>${esc(t)}${daysTo(iso)>0?(daysTo(iso)<=30?` <b>(${daysTo(iso)} ${daysTo(iso)===1?"day":"days"} left)</b>`:""):" (passed)"}</span></li>`).join("")}</ul>`:""}${d.rolling?`<p style="margin-top:6px">${esc(d.rolling)}.</p>`:""}`;
+/* daysTo counts the due date itself, so take one off for the label */
+const left=iso=>{const n=daysTo(iso)-1;return n<1?"due today":n===1?"1 day left":n+" days left"};
+const dates=d=>`${d.dates.length?`<ul class="dl">${d.dates.map(([iso,t])=>`<li class="${daysTo(iso)>0?"":"past"}"><time datetime="${iso}">${day(iso)}</time><span>${esc(t)}${daysTo(iso)>0?(daysTo(iso)<=30?` <b>(${left(iso)})</b>`:""):" (passed)"}</span></li>`).join("")}</ul>`:""}${d.rolling?`<p style="margin-top:6px">${esc(d.rolling)}.</p>`:""}`;
 const TEST={optional:"SAT or ACT optional",required:"SAT or ACT required",maybe:"SAT or ACT"};
 const terms=d=>`<p class="hint" style="margin-top:6px">${TEST[d.test]}${d.testNote?": "+esc(d.testNote):""}. ${d.feeNote?esc(d.feeNote):d.fee===0?"No application fee":d.fee?`$${d.fee} application fee`:"Check the site for the application fee"}. <a href="${esc(d.src)}" target="_blank" rel="noopener">Check on the college’s site</a></p>`;
 const texan=d=>d.texan&&me.state==="TX"?`<div class="good"><b>For Texans:</b> ${esc(d.texan)}${d.texanSrc?` <a href="${esc(d.texanSrc)}" target="_blank" rel="noopener">See the rules</a>`:""}</div>`:"";
