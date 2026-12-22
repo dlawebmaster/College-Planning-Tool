@@ -6,7 +6,7 @@
    texan: a tuition discount Texas students can get at a school in another state. */
 window.DEADLINES = {
   entry:"fall 2027", checked:"December 21, 2026",
-  regions:["Dallas–Fort Worth","Houston area","San Antonio","Austin area","Panhandle and South Plains","El Paso","East Texas","College Station","Oklahoma","Louisiana","New Mexico","Arkansas"],
+  regions:["Dallas–Fort Worth","Houston area","San Antonio","Austin area","Panhandle and South Plains","El Paso","East Texas","College Station","Oklahoma","Louisiana","New Mexico","Arkansas","Georgia","Alabama","Tennessee","Washington, D.C."],
   /* State financial aid (FAFSA) dates for 2027–28, as listed by StudentAid.gov. Update each fall. */
   aidYear:"2027–28",
   aid:{
@@ -101,6 +101,32 @@ window.DEADLINES = {
   /* Arkansas */
   {id:106397,region:11,fee:60,feeNote:"$60 application fee for out-of-state students, $40 for Arkansas residents",test:"optional",testNote:"Optional with a 3.2 GPA or higher, but scholarships need a score",dates:[["2026-11-01","Early admission"],["2027-01-15","Apply by now to be considered for scholarships"],["2027-02-01","Final scholarship deadline"],["2027-08-01","Final deadline"]],
    texan:"The New Arkansan award covers 70% to 90% of the out-of-state difference, about $14,700 to $18,900 a year. It starts at a 3.2 GPA. Send ACT or SAT scores by February 1.",texanSrc:"https://scholarships.uark.edu/nrta/",src:"https://admissions.uark.edu/apply/new-freshman.php"},
-  {id:106412,region:11,fee:40,test:"required",testNote:"Send scores before you enroll",dates:[],rolling:"No fall 2027 deadline is posted yet. Fall 2026 applications closed August 25",src:"https://uapb.edu/admissions/undergraduate-admissions/admissions-requirements/"}
+  {id:106412,region:11,fee:40,test:"required",testNote:"Send scores before you enroll",dates:[],rolling:"No fall 2027 deadline is posted yet. Fall 2026 applications closed August 25",src:"https://uapb.edu/admissions/undergraduate-admissions/admissions-requirements/"},
+
+  /* Georgia */
+  {id:140553,region:12,fee:50,test:"optional",testNote:"Some scholarships need a score",dates:[["2026-11-01","Early Decision"],["2026-12-15","Early Action"],["2027-02-01","Regular Decision"]],src:"https://morehouse.edu/admissions/requirements-and-deadlines"},
+  {id:141060,region:12,fee:50,test:"optional",dates:[["2026-11-01","Early Decision and Early Action"],["2027-02-01","Regular Decision"]],src:"https://www.spelman.edu/admissions/applying-to-spelman/first-time-student-applicant.html"},
+  {id:138947,region:12,fee:35,test:"optional",dates:[["2026-11-01","Early Action"],["2027-04-15","Regular Decision"]],src:"https://www.cau.edu/admissions/apply-cau"},
+  {id:139959,region:12,fee:70,test:"required",dates:[["2026-10-15","Early Action"],["2027-01-01","Regular Decision"],["2027-01-15","Transcripts and scores due"]],src:"https://admissions.uga.edu/apply/deadlines/"},
+  {id:139755,region:12,fee:null,test:"required",dates:[["2026-11-02","Early Action for students outside Georgia"],["2027-01-06","Regular Decision"],["2027-01-22","Transcripts and scores due"],["2027-01-31","Financial aid papers due"]],src:"https://admission.gatech.edu/first-year/deadlines"},
+  {id:139940,region:12,fee:null,test:"required",testNote:"Required for the Atlanta campus",dates:[["2026-11-15","Early Action, honors, and scholarships"],["2027-05-01","Final deadline"]],src:"https://admissions.gsu.edu/bachelors-degree/apply/"},
+  /* Alabama */
+  {id:100654,region:13,fee:30,test:"maybe",testNote:"Asks for scores and combines them with your GPA. You need at least a 2.25",dates:[["2027-06-15","Final deadline"]],
+   texan:"The Normalite Scholarship for out-of-state freshmen was $4,395 a semester last year. It took a 2.25 GPA with an 18 ACT, or a 3.0 with a 17. Ask if it is offered for fall 2027.",texanSrc:"https://www.aamu.edu/admissions-aid/undergraduate-admissions/incoming-students-message-board.html",src:"https://www.aamu.edu/admissions-aid/undergraduate-admissions/incoming-freshman-students.html"},
+  {id:100724,region:13,fee:30,test:"maybe",testNote:"Asks for scores. The score you need depends on your GPA",dates:[["2027-07-30","Application, transcript, and scores due"]],
+   texan:"The Promise Scholarship is worth $8,328, about the whole out-of-state difference. You can be considered with a 2.75 GPA.",texanSrc:"https://www.alasu.edu/financial-aid/types-of-aid/index.php",src:"https://www.alasu.edu/admissions/index.php"},
+  {id:102377,region:13,fee:25,test:"optional",testNote:"Without scores you need a 3.0 GPA and an essay",dates:[["2027-01-01","Priority scholarship application closes"]],rolling:"No fall deadline is posted for first-year students, so apply early",src:"https://www.tuskegee.edu/admissions/Criteria-for-Freshmen.html"},
+  {id:100751,region:13,fee:50,feeNote:"$50 application fee for out-of-state students, free for Alabama residents",test:"optional",testNote:"Required if your GPA is below 3.0. Automatic scholarships need a score",dates:[["2026-12-04","Priority and scholarship deadline"]],rolling:"Applications are taken on a rolling basis after that",
+   texan:"Automatic out-of-state scholarships run from $6,000 to $28,000 a year with a 3.5 GPA and a 25 ACT (1200 SAT) or higher. The December 4 deadline has passed, but late applicants may be considered if money is left.",texanSrc:"https://scholarships.ua.edu/freshman/out-of-state/",src:"https://admissions.ua.edu/freshman/"},
+  {id:100858,region:13,fee:50,test:"required",dates:[["2026-12-01","Last Early Action round, needed for scholarships"],["2027-02-01","Regular Decision"]],src:"https://auburn.edu/admissions/prospective-students/freshmen/index.php"},
+  /* Tennessee */
+  {id:220181,region:14,fee:null,test:"optional",testNote:"Top scholarships need a score",dates:[["2026-11-01","Early Action I"],["2027-02-01","Early Action II, the last round for priority scholarships"],["2027-07-15","Regular Decision, if space is left"]],src:"https://www.fisk.edu/admissions/apply/"},
+  {id:221838,region:14,fee:25,feeNote:"$25 application fee, and it cannot be waived",test:"maybe",testNote:"Asks for ACT or SAT scores",dates:[["2027-07-15","Financial aid priority date"]],rolling:"No fall deadline is posted. The catalog asks for everything at least 45 days before the semester",src:"https://www.tnstate.edu/apply/"},
+  {id:221999,region:14,fee:50,test:"optional",dates:[["2026-11-01","Early Decision I"],["2027-01-01","Regular Decision and Early Decision II"]],src:"https://admissions.vanderbilt.edu/apply/"},
+  {id:221759,region:14,fee:75,test:"required",testNote:"Only tests taken through December 2026 count",dates:[["2026-11-01","Early Action"],["2027-01-05","Regular Decision"],["2027-01-20","Transcripts and scores due"]],src:"https://admissions.utk.edu/important-dates-and-deadlines/"},
+  /* Washington, D.C. */
+  {id:131520,region:15,fee:45,feeNote:"$45 application fee, and it cannot be waived",test:"optional",dates:[["2026-11-01","Early Decision and Early Action"],["2027-02-01","Regular Decision"]],src:"https://admission.howard.edu/undergraduate/first-year"},
+  {id:131469,region:15,fee:80,test:"optional",dates:[["2026-11-01","Early Decision I"],["2027-01-05","Regular Decision and Early Decision II"]],src:"https://undergraduate.admissions.gwu.edu/apply/first-year-applicants"},
+  {id:131399,region:15,fee:null,feeNote:"Its site says the application fee is waived for now",test:"maybe",testNote:"Its pages disagree. A 2.5 GPA may be enough without scores, so ask",dates:[["2027-05-15","Priority deadline"],["2027-08-01","Final deadline"]],src:"https://www.udc.edu/apply/"}
   ]
 };

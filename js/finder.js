@@ -9,6 +9,7 @@ const C=D.rows.map(r=>{const o={};D.fields.forEach((f,i)=>o[f]=r[i]);return o;})
 const byId=new Map(C.map(c=>[c.id,c]));
 const INCOME=["$30,000 or less","$30,001 to $48,000","$48,001 to $75,000","$75,001 to $110,000","More than $110,000"];
 const LEVEL={4:"4-year",2:"2-year",1:"Trade or certificate"}, CONTROL={1:"Public",2:"Private",3:"For-profit"}, SET=["","City","Suburb","Town","Rural"];
+const ONLY=["","Men only.","Women only."];
 const REGION_ORDER=DL.regions;
 const dead=new Map(DL.schools.map(d=>[d.id,d]));
 const day=(iso,y)=>new Date(iso+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric",...(y?{year:"numeric"}:{})});
@@ -85,7 +86,7 @@ const buttons=c=>`<div class="does"><button type="button" class="btn small" data
   <button type="button" class="btn line small" data-act="cmp" data-id="${c.id}" aria-pressed="${me.cmp.includes(c.id)}">${me.cmp.includes(c.id)?"Comparing":"Compare"}<span class="sr"> ${esc(c.name)}</span></button></div>`;
 function row(c){
   const k=chance(c),d=dead.get(c.id),next=d&&d.dates.find(x=>daysTo(x[0])>0);
-  return `<li class="col"><div><h3><a href="#c=${c.id}">${esc(c.name)}</a></h3><p class="hint">${esc(c.city)}, ${esc(c.st)}. ${kind(c)}, ${c.size.toLocaleString("en-US")} undergraduates${c.hbcu?", HBCU":""}</p>
+  return `<li class="col"><div><h3><a href="#c=${c.id}">${esc(c.name)}</a></h3><p class="hint">${esc(c.city)}, ${esc(c.st)}. ${kind(c)}, ${c.size.toLocaleString("en-US")} undergraduates${c.hbcu?", HBCU":""}${c.gender===1?", men only":c.gender===2?", women only":""}</p>
   <p class="facts">${net(c)!=null?`<span><b>${money(net(c))}</b> a year ${me.income!=null&&c.level===1?"after aid":netLabel()}</span>`:`<span><b>${money(price(c))}</b> tuition and fees${inState(c)?"":", out of state"}</span>`}<span><b>${pct(c.grad)}</b>${c.grad==null?" graduation rate":" graduate"}</span>${c.open?"":`<span><b>${pct(c.adm)}</b>${c.adm==null?" admission rate":" admitted"}</span>`}${k?`<span class="tag ${k[0]}">${k[1]}</span>`:""}</p>
   ${next?`<p class="hint" style="margin-top:6px">Next date: ${day(next[0],1)}, ${esc(next[1])}</p>`:d&&!d.rolling?`<p class="hint" style="margin-top:6px">Dates for ${DL.entry} have passed.</p>`:""}${d&&d.texan&&me.state==="TX"?`<p style="margin-top:6px"><a class="tag open" style="text-decoration:none" href="#c=${c.id}">Texan discount</a></p>`:""}</div>${buttons(c)}</li>`;
 }
@@ -133,7 +134,7 @@ V.deadlines=(id,st)=>{
   st=st||me.state; const inSt=C.filter(c=>c.st===st&&c.level!==1),known=DL.schools.filter(d=>byId.get(d.id).st===st),pick=id&&byId.get(id);
   const rest=inSt.filter(c=>!dead.has(c.id)),four=rest.filter(c=>c.level===4),two=rest.filter(c=>c.level===2);
   const og=(t,L)=>L.length?`<optgroup label="${t}">${L.map(c=>`<option value="${c.id}" ${c.id===id?"selected":""}>${esc(c.name)}</option>`).join("")}</optgroup>`:"";
-  const item=d=>{const c=byId.get(d.id);return `<li class="col"><div><h3><a href="#c=${d.id}">${esc(c.name)}</a></h3>${dates(d)}${terms(d)}${texan(d)}</div>${buttons(c)}</li>`};
+  const item=d=>{const c=byId.get(d.id);return `<li class="col"><div><h3><a href="#c=${d.id}">${esc(c.name)}</a></h3>${c.hbcu||c.gender?`<p class="hint">${[c.hbcu?"HBCU.":"",ONLY[c.gender]].filter(Boolean).join(" ")}</p>`:""}${dates(d)}${terms(d)}${texan(d)}</div>${buttons(c)}</li>`};
   const plain=c=>`<li class="col"><div><h3><a href="#c=${c.id}">${esc(c.name)}</a></h3><p class="hint">${esc(c.city)}. ${c.open?"Open admission, so there may be no deadline. Check the start date for classes.":c.adm!=null?`${c.adm}% admitted.`:""} <a href="${esc(lookup(c))}" target="_blank" rel="noopener">Look up its deadline<span class="sr"> for ${esc(c.name)}</span></a></p></div>${pick?buttons(c):""}</li>`;
   const big=[...four].sort((a,b)=>b.size-a.size),show=dlMore?big:big.slice(0,12),name=F.states[st].n;
   return `<h1>College deadlines by state</h1><p class="lead">For first-year students starting ${DL.entry}. Pick a state, then a college.</p>
