@@ -9,8 +9,8 @@ Plain HTML, CSS, and JavaScript. There is no build step: push to GitHub and Page
 | --- | --- |
 | `index.html` | Landing page |
 | `planner.html` | Page shell for the planner |
-| `colleges.html` | College Finder: search, profiles, compare, Texas deadlines |
-| `js/deadlines.js` | Application dates for 16 Texas schools, typed in by hand. **Update every August.** |
+| `colleges.html` | College Finder: search, profiles, compare, deadlines |
+| `js/deadlines.js` | Application dates and Texan tuition discounts for 28 schools in TX, OK, LA, NM, and AR, typed in by hand. **Update every August.** |
 | `js/finder.js` | Finder screens |
 | `data/` | College facts, built by the script below. Do not edit by hand |
 | `tools/build_data.py` | Rebuilds `data/` from College Scorecard downloads |
@@ -42,7 +42,9 @@ Dollar limits are also written into a few sentences in `js/planner.js` (search f
 
 ## Updating deadlines
 
-Each August, open the `src` link for every school in `js/deadlines.js`, update the dates, test policy, and fee, then change `entry` and `checked`.
+Each August, open the `src` link for every school in `js/deadlines.js`, update the dates, test policy, fee, and any `texan` discount, then change `entry` and `checked`. Update the state FAFSA dates (`aid`) from studentaid.gov at the same time.
+To add a school, copy a line, change the `id` (the number in its College Finder address, such as `#c=227216`), and fill in the rest.
+Link straight to a state or college with `colleges.html#deadlines=OK` or `colleges.html#deadlines=OK-207500`.
 
 ## Privacy
 

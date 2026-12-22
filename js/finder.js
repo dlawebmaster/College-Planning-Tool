@@ -1,4 +1,4 @@
-/* FINDER: search, profiles, compare, and Texas deadlines. Facts are in data/, dates in deadlines.js. */
+/* FINDER: search, profiles, compare, and deadlines. Facts are in data/, dates in deadlines.js. */
 (function(){
 "use strict";
 const F=FIGURES,E=ENGINE,D=COLLEGE_DATA,DL=DEADLINES,$=id=>document.getElementById(id);
@@ -86,7 +86,7 @@ function row(c){
   const k=chance(c),d=dead.get(c.id),next=d&&d.dates.find(x=>daysTo(x[0])>0);
   return `<li class="col"><div><h3><a href="#c=${c.id}">${esc(c.name)}</a></h3><p class="hint">${esc(c.city)}, ${esc(c.st)}. ${kind(c)}, ${c.size.toLocaleString("en-US")} undergraduates${c.hbcu?", HBCU":""}</p>
   <p class="facts">${net(c)!=null?`<span><b>${money(net(c))}</b> a year ${me.income!=null&&c.level===1?"after aid":netLabel()}</span>`:`<span><b>${money(price(c))}</b> tuition and fees${inState(c)?"":", out of state"}</span>`}<span><b>${pct(c.grad)}</b>${c.grad==null?" graduation rate":" graduate"}</span>${c.open?"":`<span><b>${pct(c.adm)}</b>${c.adm==null?" admission rate":" admitted"}</span>`}${k?`<span class="tag ${k[0]}">${k[1]}</span>`:""}</p>
-  ${next?`<p class="hint" style="margin-top:6px">Next date: ${day(next[0],1)}, ${esc(next[1])}</p>`:d&&!d.rolling?`<p class="hint" style="margin-top:6px">Dates for ${DL.entry} have passed.</p>`:""}</div>${buttons(c)}</li>`;
+  ${next?`<p class="hint" style="margin-top:6px">Next date: ${day(next[0],1)}, ${esc(next[1])}</p>`:d&&!d.rolling?`<p class="hint" style="margin-top:6px">Dates for ${DL.entry} have passed.</p>`:""}${d&&d.texan&&me.state==="TX"?`<p style="margin-top:6px"><a class="tag open" style="text-decoration:none" href="#c=${c.id}">Texan discount</a></p>`:""}</div>${buttons(c)}</li>`;
 }
 const opt=(list,v)=>list.map(([k,t])=>`<option value="${k}" ${String(v)===String(k)?"selected":""}>${esc(t)}</option>`).join("");
 const sel=(id,label,list,v)=>`<div class="f"><div class="frow"><label for="${id}">${label}</label></div><select id="${id}">${opt(list,v)}</select></div>`;
@@ -122,10 +122,30 @@ function hits(){
 const dates=d=>`${d.dates.length?`<ul class="dl">${d.dates.map(([iso,t])=>`<li class="${daysTo(iso)>0?"":"past"}"><time datetime="${iso}">${day(iso)}</time><span>${esc(t)}${daysTo(iso)>0?(daysTo(iso)<=30?` <b>(${daysTo(iso)} ${daysTo(iso)===1?"day":"days"} left)</b>`:""):" (passed)"}</span></li>`).join("")}</ul>`:""}${d.rolling?`<p style="margin-top:6px">${esc(d.rolling)}.</p>`:""}`;
 const TEST={optional:"SAT or ACT optional",required:"SAT or ACT required",maybe:"SAT or ACT"};
 const terms=d=>`<p class="hint" style="margin-top:6px">${TEST[d.test]}${d.testNote?": "+esc(d.testNote):""}. ${d.feeNote?esc(d.feeNote):d.fee===0?"No application fee":d.fee?`$${d.fee} application fee`:"Check the site for the application fee"}. <a href="${esc(d.src)}" target="_blank" rel="noopener">Check on the college’s site</a></p>`;
-V.deadlines=()=>`<h1>Texas deadlines for ${DL.entry}</h1><p class="lead">For first-year students. We read these on each college’s own site on ${DL.checked}. Dates can change, so confirm before you count on one.</p>
-  ${daysTo(F.fafsa.texasPriority)>0?`<div class="due"><b>FAFSA or TASFA: ${day(F.fafsa.texasPriority,1)}.</b> This is the Texas priority date for state grants at public universities.</div>`:""}
-  ${REGION_ORDER.map((r,i)=>`<section class="panel"><h2>${r}</h2><ul class="list">${DL.schools.filter(d=>d.region===i).map(d=>{const c=byId.get(d.id);return `<li class="col"><div><h3><a href="#c=${d.id}">${esc(c.name)}</a></h3>${dates(d)}${terms(d)}</div>${buttons(c)}</li>`}).join("")}</ul></section>`).join("")}
-  <p class="hint">Fees can be waived if money is tight. Ask your counselor or the admission office.</p>`;
+const texan=d=>d.texan&&me.state==="TX"?`<div class="good"><b>For Texans:</b> ${esc(d.texan)}${d.texanSrc?` <a href="${esc(d.texanSrc)}" target="_blank" rel="noopener">See the rules</a>`:""}</div>`:"";
+/* Where we have no dates, send people to a search of the college's own site. */
+const lookup=c=>{let h="";try{h=new URL(c.web).hostname.replace(/^www\d?\./,"")}catch(e){}
+  return "https://www.google.com/search?q="+encodeURIComponent((h?"site:"+h+" ":c.name+" ")+`first-year application deadline ${DL.entry}`)};
+let dlMore=false;
+const dlLink=(st,id)=>`#deadlines=${st}${id?"-"+id:""}`;
+V.deadlines=(id,st)=>{
+  st=st||me.state; const inSt=C.filter(c=>c.st===st&&c.level!==1),known=DL.schools.filter(d=>byId.get(d.id).st===st),pick=id&&byId.get(id);
+  const rest=inSt.filter(c=>!dead.has(c.id)),four=rest.filter(c=>c.level===4),two=rest.filter(c=>c.level===2);
+  const og=(t,L)=>L.length?`<optgroup label="${t}">${L.map(c=>`<option value="${c.id}" ${c.id===id?"selected":""}>${esc(c.name)}</option>`).join("")}</optgroup>`:"";
+  const item=d=>{const c=byId.get(d.id);return `<li class="col"><div><h3><a href="#c=${d.id}">${esc(c.name)}</a></h3>${dates(d)}${terms(d)}${texan(d)}</div>${buttons(c)}</li>`};
+  const plain=c=>`<li class="col"><div><h3><a href="#c=${c.id}">${esc(c.name)}</a></h3><p class="hint">${esc(c.city)}. ${c.open?"Open admission, so there may be no deadline. Check the start date for classes.":c.adm!=null?`${c.adm}% admitted.`:""} <a href="${esc(lookup(c))}" target="_blank" rel="noopener">Look up its deadline<span class="sr"> for ${esc(c.name)}</span></a></p></div>${pick?buttons(c):""}</li>`;
+  const big=[...four].sort((a,b)=>b.size-a.size),show=dlMore?big:big.slice(0,12),name=F.states[st].n;
+  return `<h1>College deadlines by state</h1><p class="lead">For first-year students starting ${DL.entry}. Pick a state, then a college.</p>
+  <div class="panel"><div class="grid" style="margin-top:0">${sel("dl-st","State",states,st)}
+    <div class="f" style="grid-column:span 2"><div class="frow"><label for="dl-col">College</label></div><select id="dl-col"><option value="">All colleges in ${esc(name)}</option>${og("Dates checked",known.map(d=>byId.get(d.id)))}${og("4-year colleges",four)}${og("Community and 2-year colleges",two)}</select></div></div>
+    <button type="button" class="textbtn" data-act="dl-copy">Copy a link to this list</button></div>
+  <div class="due"><b>${esc(name)} financial aid (${DL.aidYear} FAFSA)</b><br>${esc(DL.aid[st])} <a href="https://studentaid.gov/apply-for-aid/fafsa/fafsa-deadlines" target="_blank" rel="noopener">Check StudentAid.gov</a>${me.state!==st?`<br>State grants are mostly for people who live in that state. As a ${esc(F.states[me.state].n)} resident, follow your own state’s date too. Pell and federal loans go with you.`:""}</div>
+  ${pick?`<section class="panel"><ul class="list">${dead.has(id)?item(dead.get(id)):plain(pick)}</ul>${dead.has(id)?"":`<p class="hint">We have not checked this college’s dates yet. The link searches its own website.</p>`}</section>`
+  :`${known.length?REGION_ORDER.map((r,i)=>[r,known.filter(d=>d.region===i)]).filter(x=>x[1].length).map(([r,L])=>`<section class="panel"><h2>${r===name?"Dates we checked":r}</h2><ul class="list">${L.map(item).join("")}</ul></section>`).join(""):""}
+  ${big.length?`<section class="panel"><h2>${known.length?"More":"Largest"} 4-year colleges in ${esc(name)}</h2><p class="hint">We have not checked these dates. Each link searches the college’s own website.</p><ul class="list" style="margin-top:12px">${show.map(plain).join("")}</ul>${big.length>show.length?`<button type="button" class="btn line small" data-act="dl-more">Show all ${big.length}</button>`:""}</section>`:""}
+  ${two.length?`<p class="hint" style="margin-bottom:12px">Community and 2-year colleges are in the College menu above. Most take applications until classes start.</p>`:""}`}
+  <p class="hint">${known.length?`We read the dates on each college’s own site on ${DL.checked}. They can change, so confirm before you count on one. `:""}Application fees can often be waived if money is tight. Ask your counselor or the admission office.</p>`;
+};
 
 /* ---------- compare ---------- */
 V.compare=()=>{
@@ -154,7 +174,7 @@ V.profile=id=>{
   <p class="lead" style="margin-bottom:14px">${esc(c.city)}, ${esc(F.states[c.st]?F.states[c.st].n:c.st)}. ${kind(c)}${SET[c.setting]?", "+SET[c.setting].toLowerCase():""}, ${c.size.toLocaleString("en-US")} undergraduates${c.hbcu?", historically Black college":""}${c.gender===1?", men only":c.gender===2?", women only":""}.</p>
   ${buttons(c)}<p style="margin:16px 0 22px">${c.web?`<a href="${esc(c.web)}" target="_blank" rel="noopener">College website</a> &nbsp; `:""}${c.calc?`<a href="${esc(c.calc)}" target="_blank" rel="noopener">Net price calculator</a> &nbsp; `:""}<a href="https://collegescorecard.ed.gov/school/?${c.id}" target="_blank" rel="noopener">College Scorecard</a></p>
   ${c.control===3?`<div class="warn" style="margin-bottom:20px">This is a for-profit school. Compare its price, graduation rate, and pay with a public community college before you sign anything.</div>`:""}
-  ${d?`<section class="panel"><h2>Deadlines for ${DL.entry}</h2>${dates(d)}${terms(d)}</section>`:""}
+  ${d?`<section class="panel"><h2>Deadlines for ${DL.entry}</h2>${dates(d)}${terms(d)}${texan(d)}</section>`:""}
   <section class="panel"><h2>What it costs</h2><p class="hint">Published prices for ${esc(D.year.replace("-","–"))}, before aid.</p><div class="detail"><ul class="amt">
     ${c.control===1&&c.level!==1?li("Tuition and fees, in state",money(c.tin))+li("Tuition and fees, out of state",money(c.tout)):li(c.level===1?"Tuition and fees for the program":"Tuition and fees",money(c.tin))}
     ${li("Books and supplies",money(c.books))}${c.on!=null?li("Housing and food on campus",money(c.on)):""}${li("Housing and food off campus",money(c.off))}${li("Personal and transportation",money(c.oon))}</ul>
@@ -180,9 +200,10 @@ async function programs(id){
 }
 
 /* ---------- running the page ---------- */
-const route=()=>{const h=location.hash.slice(1),m=h.match(/^c=(\d+)$/);return m?{v:"profile",id:+m[1]}:{v:["search","deadlines","compare"].includes(h)?h:"search"}};
-const nav=r=>$("nav").innerHTML=[["search","Search"],["deadlines","Texas deadlines"],["compare",`Compare (${me.cmp.length})`]].map(([k,t])=>`<li><a href="#${k}" ${k===r.v?'aria-current="page"':""}>${t}</a></li>`).join("");
-function draw(move){const r=route();$("view").innerHTML=V[r.v](r.id);nav(r);if(r.v==="search")hits();if(r.v==="profile"){progAll=false;programs(r.id);}
+const route=()=>{const h=location.hash.slice(1),m=h.match(/^c=(\d+)$/);const d=h.match(/^deadlines=([A-Z]{2})(?:-(\d+))?$/); if(d&&F.states[d[1]]){const x=byId.get(+d[2]);return {v:"deadlines",st:d[1],id:x&&x.st===d[1]?x.id:0};}
+  return m?{v:"profile",id:+m[1]}:{v:["search","deadlines","compare"].includes(h)?h:"search"}};
+const nav=r=>$("nav").innerHTML=[["search","Search"],["deadlines","Deadlines"],["compare",`Compare (${me.cmp.length})`]].map(([k,t])=>`<li><a href="#${k}" ${k===r.v?'aria-current="page"':""}>${t}</a></li>`).join("");
+function draw(move){const r=route();$("view").innerHTML=V[r.v](r.id,r.st);nav(r);if(r.v==="search")hits();if(r.v==="profile"){progAll=false;programs(r.id);}
   if(move){window.scrollTo(0,0);$("main").focus({preventScroll:true});}}
 let tt;function toast(h){const t=$("toast");t.innerHTML=h;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,6000)}
 function addToPlan(id){
@@ -201,6 +222,7 @@ document.addEventListener("input",e=>{
 });
 document.addEventListener("change",e=>{
   const el=e.target,id=el.id;
+  if(id==="dl-st"||id==="dl-col"){dlMore=false;history.replaceState(null,"",dlLink($("dl-st").value,id==="dl-col"?el.value:""));draw();$(id).focus({preventScroll:true});return;}
   if(id.startsWith("f-")){const k=id.slice(2);Q[k]=k==="hbcu"?el.checked:el.value;Q.n=20;hits();}
   if(id.startsWith("me-")){const k=id.slice(3);
     if(k==="state"){if(Q.st===me.state&&Q.st){Q.st=el.value;if($("f-st"))$("f-st").value=Q.st;}me.state=el.value;}
@@ -219,6 +241,9 @@ document.addEventListener("click",e=>{
     b.setAttribute("aria-pressed",!on);b.firstChild.textContent=on?"Compare":"Comparing";nav(route());}
   if(a==="more"){const at=Q.n;Q.n+=20;hits();const x=document.querySelectorAll("#hits .col h3 a")[at];if(x)x.focus({preventScroll:true});}
   if(a==="clear"){Object.assign(Q,{q:"",st:"",level:"",control:"",major:"",net:"",chance:"",setting:"",size:"",hbcu:false,n:20});majorSet=null;majorText="";draw();}
+  if(a==="dl-more"){dlMore=true;draw();}
+  if(a==="dl-copy"){const u=location.href.split("#")[0]+dlLink($("dl-st").value,$("dl-col").value);
+    (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast("Link copied"),()=>toast(`Copy this link: ${esc(u)}`));}
   if(a==="progs"){progAll=true;programs(route().id);}
 });
 window.addEventListener("hashchange",()=>{if(location.hash!=="#main")draw(true)});

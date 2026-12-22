@@ -121,10 +121,11 @@ function optPanel(o,i){
   ${trade?`<label class="check" style="margin-top:10px"><input type="checkbox" data-aidok="${i}" ${o.aidOk?"checked":""}><span>This program accepts federal aid<br><span class="hint">Ask the school before you count on it. Many bootcamps do not. Some job programs of 8 to 14 weeks can now qualify for a smaller Workforce Pell Grant.</span></span></label>`:""}</div>
   <p class="sumline" data-sum="${i}">${sumLine(o)}</p></section>`;
 }
+const texan=o=>{const d=window.DEADLINES&&S.state==="TX"&&DEADLINES.schools.find(x=>x.id===o.cid);return d&&d.texan?`<div class="good"><b>For Texans:</b> ${esc(d.texan)} If you expect to get it, add the amount below.</div>`:""};
 function avgBox(o,i){
   if(!o.cid||o.type==="trade") return "";
   const n=E.netFor(o,S.income,S.state);
-  if(o.sc.pub&&o.sc.st!==S.state) return `<p class="hint">Average grants are only published for in-state students at this college.</p>`;
+  if(o.sc.pub&&o.sc.st!==S.state) return `<p class="hint">Average grants are only published for in-state students at this college.</p>${texan(o)}`;
   if(S.income==null) return `<p class="hint">Add your family income in <a href="#about">About you</a> to see what families like yours pay here.</p>`;
   if(n==null||!o.sc.coa) return `<p class="hint">This college has not published a price for your income range.</p>`;
   return `<label class="check"><input type="checkbox" data-avg="${i}" ${o.avg?"checked":""}><span>Use the average grants for my income<br><span class="hint">Families at your income pay about ${money(n)} a year here after all grants. Pell is already included, so we do not add it twice. Your award may be higher or lower.</span></span></label>`;
@@ -247,6 +248,7 @@ function todos(){
     const next=d.dates.filter(x=>daysTo(x[0])>0);
     n("d-"+d.id,next.length?`${o.name}: ${next[0][1]}, ${day(next[0][0])}`:d.rolling?`Apply to ${o.name}`:`Ask ${o.name} about late or spring admission`,
       next.length?next.slice(1).map(x=>`${x[1]}, ${day(x[0])}`).join(". ")+(d.rolling?` ${d.rolling}.`:""):d.rolling?d.rolling+".":`The ${DEADLINES.entry} dates have passed.`);
+    if(d.texan&&S.state==="TX") n("t-"+d.id,`Apply for the Texan discount at ${o.name}`,d.texan);
   }
   for(const o of S.opts) if(o.cid&&!["6","7","8"].includes(g)) n("v-"+o.cid,`Run the net price calculator for ${o.name}`,"The link is on its College Finder profile.");
   if(S.pellMode==="unsure"&&["11","12","college"].includes(g)) n("x-pell","Check your Pell Grant with the Federal Student Aid Estimator","Then update the Money step.");

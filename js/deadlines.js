@@ -1,10 +1,67 @@
 /* DEADLINES for first-year students starting fall 2027. Typed in by hand from each school's own site.
    Every August: open each `src`, update the dates and the test and fee notes, then change `checked`.
    id is the federal school number (UNITID). fee: a number, 0 for free, or null when not confirmed.
-   test: "optional", "required", or "maybe". */
+   test: "optional", "required", or "maybe".
+   rolling: shown when there is no deadline, or none is posted.
+   texan: a tuition discount Texas students can get at a school in another state. */
 window.DEADLINES = {
   entry:"fall 2027", checked:"December 21, 2026",
-  regions:["Dallas–Fort Worth","Houston area","San Antonio","Austin area","Panhandle and South Plains","El Paso","East Texas","College Station"],
+  regions:["Dallas–Fort Worth","Houston area","San Antonio","Austin area","Panhandle and South Plains","El Paso","East Texas","College Station","Oklahoma","Louisiana","New Mexico","Arkansas"],
+  /* State financial aid (FAFSA) dates for 2027–28, as listed by StudentAid.gov. Update each fall. */
+  aidYear:"2027–28",
+  aid:{
+    AK:"Alaska Education Grant: file as soon as you can, while funds last. Alaska Performance Scholarship: June 30, 2027.",
+    AL:"No statewide date. Each college sets its own, so ask the aid office.",
+    AR:"Governor’s Distinguished Scholars: March 1, 2027. Academic Challenge and Arkansas Future Grant (fall): July 1, 2027.",
+    AZ:"Arizona Promise: April 1, 2027.",
+    CA:"March 2, 2027 for Cal Grants and most state aid.",
+    CO:"No statewide date. Each college sets its own, so ask the aid office.",
+    CT:"Priority date: February 15, 2027.",
+    DC:"Priority date: June 25, 2027. DC Tuition Assistance Grant papers are due July 1, 2027.",
+    DE:"May 15, 2027.",
+    FL:"May 15, 2027.",
+    GA:"File as soon as you can. Money goes first come, first served.",
+    HI:"No statewide date. Each college sets its own, so ask the aid office.",
+    IA:"July 1, 2027. Some programs have earlier dates.",
+    ID:"Opportunity Scholarship: March 1, 2027.",
+    IL:"Monetary Award Program: file as soon as you can, while funds last.",
+    IN:"April 15, 2027.",
+    KS:"Priority date: April 1, 2027.",
+    KY:"File as soon as you can. Money goes first come, first served.",
+    LA:"File by February 1, 2027. The state recommends it.",
+    MA:"Priority date: May 1, 2027.",
+    MD:"Educational Excellence Awards: March 1, 2027.",
+    ME:"May 1, 2027.",
+    MI:"Priority date: July 1, 2027.",
+    MN:"State Grant: within 30 days of the start of your term. Ask about an earlier date for North Star Promise.",
+    MO:"Priority date: February 1, 2027. Accepted through April 1, 2027.",
+    MS:"HELP Grant: April 30, 2027. MTAG and MESG: October 15, 2027.",
+    MT:"File as soon as you can. Money goes first come, first served.",
+    NC:"Public universities and community colleges: June 1, 2027. Private colleges: as soon as you can.",
+    ND:"File as soon as you can. Money goes first come, first served.",
+    NE:"No statewide date. Each college sets its own, so ask the aid office.",
+    NH:"No statewide date. Each college sets its own, so ask the aid office.",
+    NJ:"New applicants: September 15, 2027. Students renewing a Tuition Aid Grant: April 15, 2027.",
+    NM:"No statewide date. Each college sets its own, so ask the aid office.",
+    NV:"Nevada Promise: April 1, 2027. Silver State Opportunity Grant: file as soon as you can.",
+    NY:"June 30, 2028.",
+    OH:"October 1, 2027.",
+    OK:"No statewide date. Each college sets its own, so ask the aid office.",
+    OR:"Oregon Opportunity Grant: file as soon as you can. State-run private scholarships: March 1, 2027.",
+    PA:"May 1, 2027 for most students. August 1, 2027 for first-time students at community and trade schools.",
+    RI:"No statewide date. Each college sets its own, so ask the aid office.",
+    SC:"Need-based grants: file as soon as you can. Tuition Grants at private colleges: August 1, 2027.",
+    SD:"No statewide date. Each college sets its own, so ask the aid office.",
+    TN:"Tennessee Promise: April 1, 2027. State grant: file as soon as you can.",
+    TX:"Priority date: January 15, 2027. Private and two-year colleges may set other dates.",
+    UT:"No statewide date. Each college sets its own, so ask the aid office.",
+    VA:"File as soon as you can. Dates vary by college.",
+    VT:"File as soon as you can. Money goes first come, first served.",
+    WA:"File as soon as you can. Money goes first come, first served.",
+    WI:"No statewide date. Each college sets its own, so ask the aid office.",
+    WV:"PROMISE Scholarship: March 1, 2027. Higher Education Grant: April 15, 2027.",
+    WY:"No statewide date. Each college sets its own, so ask the aid office."
+  },
   schools:[
   {id:227216,region:0,fee:75,test:"optional",dates:[["2027-01-15","Be admitted and finish the FAFSA for North Texas Promise"],["2027-03-01","Be admitted for the UNT Excellence Scholarship"],["2027-07-31","Final deadline"]],src:"https://www.unt.edu/admissions/freshman/deadlines-fees.html"},
   {id:228787,region:0,fee:75,test:"optional",dates:[["2026-12-01","Priority deadline"],["2027-05-01","Regular deadline"]],src:"https://enroll.utdallas.edu/freshman/deadlines-and-fees/"},
@@ -21,6 +78,29 @@ window.DEADLINES = {
   {id:229814,region:4,fee:0,feeNote:"Free on the WT application",test:"maybe",testNote:"Not needed if you have a 3.0 GPA or rank in the top 35%",dates:[["2026-12-01","Early scholarship date"],["2027-02-01","Scholarship priority date"],["2027-08-01","Final deadline"]],src:"https://www.wtamu.edu/admissions/apply/deadlines.html"},
   {id:228796,region:5,fee:0,test:"maybe",testNote:"Asks for SAT, ACT, or TSI scores",dates:[],rolling:"Applications are taken all year",src:"https://www.utep.edu/admissions/first-time-in-college/"},
   {id:228431,region:6,fee:50,test:"optional",dates:[["2027-02-01","Scholarship application closes"]],rolling:"No application deadline",src:"https://www.sfasu.edu/apply/first-year"},
-  {id:228723,region:7,fee:75,test:"optional",dates:[["2026-12-01","Application deadline"],["2026-12-15","Documents due"]],src:"https://www.tamu.edu/admissions/how-to-apply/apply-as-freshman.html"}
+  {id:228723,region:7,fee:75,test:"optional",dates:[["2026-12-01","Application deadline"],["2026-12-15","Documents due"]],src:"https://www.tamu.edu/admissions/how-to-apply/apply-as-freshman.html"},
+
+  /* Oklahoma */
+  {id:207500,region:8,fee:50,test:"optional",dates:[["2026-11-01","Early Action"],["2026-12-15","Final scholarship deadline"],["2027-02-01","Final deadline"]],src:"https://ou.edu/admissions/apply/freshman"},
+  {id:207388,region:8,fee:null,test:"optional",testNote:"Most scholarships need a score",dates:[["2026-11-01","Early scholarship deadline"],["2027-02-01","Priority scholarship deadline"]],rolling:"No application deadline",
+   texan:"The Out-of-State Achievement Scholarship is only for students from other states. It takes a 3.0 GPA and an ACT or SAT score.",src:"https://go.okstate.edu/admissions/freshman/dates-deadlines"},
+  {id:207209,region:8,fee:null,test:"maybe",testNote:"Asks for ACT or similar scores",dates:[],rolling:"We found no fall 2027 deadline on its site. Call the admission office",src:"https://langston.edu/popups/first-time-entering-freshmen/"},
+  /* Louisiana */
+  {id:159391,region:9,fee:50,test:"optional",dates:[["2026-12-06","Priority deadline for scholarships"],["2027-02-01","Regular deadline"]],src:"https://www.lsu.edu/admissions/apply/freshman.php"},
+  {id:160755,region:9,fee:null,test:"optional",dates:[["2026-11-01","Early Decision I"],["2026-11-10","Early Action"],["2027-01-15","Regular Decision and Early Decision II"]],src:"https://admission.tulane.edu/apply/instructions"},
+  {id:160904,region:9,fee:0,test:"optional",testNote:"Write an essay if you apply without scores",dates:[["2026-12-01","Preferred scholarship deadline"],["2027-03-01","Preferred application deadline"]],src:"https://www.xula.edu/admissions/undergraduate-admission/firsttimefreshmen/index.html"},
+  {id:160621,region:9,fee:20,test:"maybe",testNote:"Asks for ACT or SAT scores",dates:[["2027-02-01","Priority date for scholarships and the Honors College"],["2027-03-31","FAFSA priority date"]],rolling:"No fall deadline is posted for first-year students, so apply early",
+   texan:"The Jaguar waiver drops the whole out-of-state fee, about $7,350 a year. It takes a 2.75 GPA, or a 24 ACT, or an 1160 SAT.",texanSrc:"https://www.subr.edu/page/1815",src:"https://www.subr.edu/page/apply"},
+  {id:159009,region:9,fee:20,feeNote:"$20 application fee, and it cannot be waived",test:"required",testNote:"20 ACT or 1030 SAT, or a qualifying English or math score",dates:[],rolling:"No fall 2027 deadline is posted, so apply early",
+   texan:"You can apply to have some or all of the out-of-state fee waived. It takes a 2.5 GPA, financial need, and a FAFSA.",texanSrc:"https://www.gram.edu/admissions/waivers/",src:"https://www.gram.edu/admissions/"},
+  /* New Mexico */
+  {id:187985,region:10,fee:25,test:"optional",dates:[["2027-02-01","Apply for out-of-state tuition scholarships"],["2027-06-01","Priority date for applications"]],
+   texan:"LUE Plus lets you pay the New Mexico resident price, about $23,149 off each year. It takes a 3.0 GPA or a 20 ACT (1030 SAT). Awards are limited, so apply by February 1.",texanSrc:"https://scholarship.unm.edu/",src:"https://admissions.unm.edu/future-students/freshmen/"},
+  {id:188030,region:10,fee:25,test:"optional",testNote:"Not listed as an admission requirement",dates:[["2026-12-01","Top scholarships"],["2027-03-01","FAFSA priority date"]],rolling:"No deadline is posted for U.S. students",
+   texan:"If you live within 135 miles of the campus, such as in El Paso, tuition drops from $26,963 to about $9,310 a year.",texanSrc:"https://admissions.nmsu.edu/cost-and-aid/cost-of-attendance.html",src:"https://admissions.nmsu.edu/start/index.html"},
+  /* Arkansas */
+  {id:106397,region:11,fee:60,feeNote:"$60 application fee for out-of-state students, $40 for Arkansas residents",test:"optional",testNote:"Optional with a 3.2 GPA or higher, but scholarships need a score",dates:[["2026-11-01","Early admission"],["2027-01-15","Apply by now to be considered for scholarships"],["2027-02-01","Final scholarship deadline"],["2027-08-01","Final deadline"]],
+   texan:"The New Arkansan award covers 70% to 90% of the out-of-state difference, about $14,700 to $18,900 a year. It starts at a 3.2 GPA. Send ACT or SAT scores by February 1.",texanSrc:"https://scholarships.uark.edu/nrta/",src:"https://admissions.uark.edu/apply/new-freshman.php"},
+  {id:106412,region:11,fee:40,test:"required",testNote:"Send scores before you enroll",dates:[],rolling:"No fall 2027 deadline is posted yet. Fall 2026 applications closed August 25",src:"https://uapb.edu/admissions/undergraduate-admissions/admissions-requirements/"}
   ]
 };
