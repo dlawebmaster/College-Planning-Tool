@@ -12,7 +12,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/site.css?v=2026-12-21-4">
 </head>
 <body>
 <header class="top"><div class="wrap"><span class="brand">Kappa League College &amp; Money Planner</span><a class="link" href="https://scholarship-finder.dlaguideright.org/">Scholarship Finder</a></div></header>
@@ -41,7 +41,7 @@
   </ol></div>
   <div><h2>Good to know</h2>
     <div class="due" id="due" hidden></div>
-    <p style="margin-bottom:14px"><a href="colleges.html#deadlines">College and financial aid deadlines for every state</a></p>
+    <p id="dlink" style="margin-bottom:14px"><a href="colleges.html#deadlines">See college deadlines by state</a></p>
     <p>There is no account and no sign-up. Your plan is saved only in your own browser. Nothing you type is sent to Kappa League or anyone else.</p>
     <p style="margin-top:14px">On a shared or school computer, use “Erase my plan” when you finish.</p>
     <p style="margin-top:14px">It works for grades 6 through 12, current college students, and parents planning ahead.</p>
@@ -51,7 +51,7 @@
 <footer class="foot"><div class="wrap"><p><strong>This is an educational tool, not financial advice.</strong> It is provided free by Kappa League. Kappa League, Kappa Alpha Psi Fraternity, Inc., and its mentors and volunteers are not certified financial planners, tax preparers, or licensed financial advisors, and nothing here is financial, tax, or legal advice.</p>
     <p>Every result is an estimate built on published averages and the numbers you type. Before you borrow or file taxes, talk with your school’s financial aid office and a licensed advisor.</p>
     <p>Figures last checked <span data-checked></span>.</p></div></footer>
-<script src="js/figures.js"></script><script src="js/engine.js"></script>
+<script src="js/figures.js?v=2026-12-21-4"></script><script src="js/engine.js?v=2026-12-21-4"></script>
 <script>
 (function(){
   const F=FIGURES,u=F.prices.uniIn,total=Object.values(u).reduce((a,b)=>a+b),$=i=>document.getElementById(i),m=n=>'$'+Math.round(n).toLocaleString('en-US');
@@ -68,7 +68,7 @@
   draw();
   document.querySelector('[data-checked]').textContent=F.checked;
   const d=new Date(F.fafsa.texasPriority+'T23:59:59'),days=Math.ceil((d-new Date())/864e5);
-  if(days>0){$('due').hidden=false;$('due').innerHTML='<b>Texas seniors: file your FAFSA by '+d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})+'.</b> That is the priority date for state grant money. <a href="colleges.html#deadlines">See college deadlines by state</a>';}
+  if(days>0){$('due').hidden=false;$('dlink').hidden=true;$('due').innerHTML='<b>Texas seniors: file your FAFSA by '+d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})+'.</b> That is the priority date for state grant money. <a href="colleges.html#deadlines">See college deadlines by state</a>';}
   try{if(localStorage.getItem('kl-plan'))$('start').textContent='Continue my plan'}catch(e){}
 })();
 </script>

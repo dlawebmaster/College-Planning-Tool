@@ -46,13 +46,14 @@ const kind=c=>`${LEVEL[c.level]} ${CONTROL[c.control].toLowerCase()}`.replace("c
 const size=n=>n<2000?"s":n<10000?"m":n<20000?"l":"x";
 
 /* ---------- load extra data only when needed ---------- */
+const VER="?v="+encodeURIComponent(D.release); /* new data gets a new address, so browsers do not reuse the old file */
 const loads={};
 const load=src=>loads[src]||(loads[src]=new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>{delete loads[src];no()};document.head.append(s)}));
 let majorSet=null, majorText="";
 async function pickMajor(t){
   t=t.trim().toLowerCase(); if(t===majorText) return;
   if(!t){majorSet=null;majorText="";return;}
-  await load("data/majors.js"); majorText=t; majorSet=new Set();
+  await load("data/majors.js"+VER); majorText=t; majorSet=new Set();
   const words=t.split(/\s+/);
   for(const [cip,name] of Object.entries(MAJOR_DATA.names)){
     const n=name.toLowerCase(); if(!words.every(w=>n.includes(w))) continue;
@@ -189,7 +190,7 @@ V.profile=id=>{
 let progAll=false;
 async function programs(id){
   const c=byId.get(id),el=$("progs"); if(!c||!el) return;
-  try{await Promise.all([load(`data/programs-${c.st}.js`),load("data/majors.js")]);}catch(e){ if($("progs"))$("progs").innerHTML=`<p class="hint">Programs did not load. Check your connection and open this page again.</p>`;return;}
+  try{await Promise.all([load(`data/programs-${c.st}.js`+VER),load("data/majors.js"+VER)]);}catch(e){ if($("progs"))$("progs").innerHTML=`<p class="hint">Programs did not load. Check your connection and open this page again.</p>`;return;}
   if(!$("progs")||route().id!==id) return;
   const L=(PROGRAMS[c.st]||{})[id]||[],CR={3:"Bachelor’s",2:"Associate",1:"Certificate"};
   if(!L.length){$("progs").innerHTML=`<p class="hint">No programs reported.</p>`;return;}

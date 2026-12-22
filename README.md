@@ -19,6 +19,10 @@ Plain HTML, CSS, and JavaScript. There is no build step: push to GitHub and Page
 | `js/planner.js` | Screens, saving, sharing, printing |
 | `css/site.css` | All styling |
 
+## Every time you change a file
+
+Browsers keep old copies of scripts for about 10 minutes, which can mix old and new files. To prevent that, `index.html`, `planner.html`, and `colleges.html` load files with a version on the end, such as `?v=2026-12-21-4`. Before you push, find and replace that version with a new one (today's date works) in all three pages.
+
 ## Yearly update
 
 Edit `js/figures.js`, then change `checked` at the top to today's date.
